@@ -1,0 +1,24 @@
+services:
+  redis:
+    image: redis:7-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 1s
+      retries: 10
+
+  controller:
+    build: .
+    image: unix-lab4-app
+    command: ["./controller"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  worker:
+    build: .
+    image: unix-lab4-app
+    command: ["./worker"]
+    depends_on:
+      redis:
+        condition: service_healthy
